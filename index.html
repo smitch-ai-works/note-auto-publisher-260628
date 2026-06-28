@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>note記事 自動作成アプリ — どんなアプリ？</title>
+<style>
+:root{
+  --bg:#FAF7F2; --bg2:#F3EDE3; --card:#FFFFFF; --border:#E0D8CB; --border2:#CDC2B2;
+  --text:#2A1F14; --sub:#6B5A4A; --muted:#9C8C7C;
+  --orange:#C8531A; --orange-l:#FFF3EC; --orange-b:#F0B896;
+  --green:#2E7D5A; --green-l:#EDF7F2; --green-b:#8ECBB0;
+  --blue:#2B5EA7; --blue-l:#EEF3FB; --blue-b:#9BB8E8;
+  --purple:#7048A8; --purple-l:#F4EFFC; --purple-b:#C3A8E8;
+  --yellow-l:#FFFBEC; --yellow-b:#E8D08C; --yellow:#8B6200;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Meiryo",sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.8;font-size:15px;
+}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px;}
+
+/* nav */
+nav{position:sticky;top:0;z-index:50;background:rgba(250,247,242,.93);backdrop-filter:blur(8px);
+  border-bottom:1.5px solid var(--border);height:52px;display:flex;align-items:center;}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;width:100%;}
+.logo{font-weight:900;color:var(--orange);letter-spacing:-.3px;}
+.navlinks a{color:var(--sub);text-decoration:none;font-size:13px;font-weight:700;margin-left:18px;}
+.navlinks a:hover{color:var(--orange);}
+
+/* hero */
+.hero{padding:64px 0 48px;text-align:center;}
+.hero .eyebrow{display:inline-block;background:var(--orange-l);border:1.5px solid var(--orange-b);
+  color:var(--orange);font-weight:800;font-size:12px;letter-spacing:1px;border-radius:999px;padding:5px 16px;margin-bottom:20px;}
+.hero h1{font-size:32px;font-weight:900;letter-spacing:-.5px;line-height:1.4;margin-bottom:16px;}
+.hero h1 .hl{color:var(--orange);}
+.hero p{font-size:16px;color:var(--sub);max-width:620px;margin:0 auto;}
+
+/* section */
+section{padding:48px 0;border-top:1.5px solid var(--border);}
+.sec-tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:1.5px;color:var(--muted);margin-bottom:10px;}
+.sec-title{font-size:24px;font-weight:900;letter-spacing:-.3px;margin-bottom:8px;}
+.sec-sub{color:var(--sub);margin-bottom:28px;}
+
+/* 全体像 figure */
+.flowrow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;justify-content:center;}
+.fbox{flex:1;min-width:140px;background:var(--card);border:1.5px solid var(--border);border-radius:14px;
+  padding:20px 16px;text-align:center;}
+.fbox .ic{font-size:30px;margin-bottom:8px;}
+.fbox .t{font-weight:800;font-size:15px;margin-bottom:4px;}
+.fbox .d{font-size:12.5px;color:var(--sub);line-height:1.6;}
+.arrow{display:flex;align-items:center;justify-content:center;color:var(--border2);font-size:24px;padding:0 6px;}
+@media(max-width:680px){.arrow{transform:rotate(90deg);padding:6px 0;width:100%;}.fbox{width:100%;}}
+
+/* mode cards */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:680px){.modes{grid-template-columns:1fr;}}
+.mode{border-radius:18px;padding:28px;border:2px solid;}
+.mode.bait{background:var(--orange-l);border-color:var(--orange-b);}
+.mode.full{background:var(--purple-l);border-color:var(--purple-b);}
+.mode .badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1px;border-radius:999px;padding:4px 12px;margin-bottom:12px;}
+.mode.bait .badge{background:var(--orange);color:#fff;}
+.mode.full .badge{background:var(--purple);color:#fff;}
+.mode h3{font-size:20px;font-weight:900;margin-bottom:6px;}
+.mode .lead{font-size:13.5px;color:var(--sub);margin-bottom:16px;}
+.mode ul{list-style:none;display:flex;flex-direction:column;gap:9px;}
+.mode li{display:flex;gap:9px;font-size:13.5px;align-items:flex-start;}
+.mode li .ck{flex:none;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:900;color:#fff;margin-top:3px;}
+.mode.bait li .ck{background:var(--orange);}
+.mode.full li .ck{background:var(--purple);}
+
+/* mini flow inside section */
+.miniflow{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:10px 0 4px;}
+.step{flex:1;min-width:96px;text-align:center;background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:14px 8px;}
+.step .n{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--bg2);color:var(--sub);
+  font-size:12px;font-weight:800;line-height:22px;margin-bottom:6px;}
+.step .l{font-size:12.5px;font-weight:700;line-height:1.5;}
+.step.b .n{background:var(--orange);color:#fff;}
+.step.p .n{background:var(--purple);color:#fff;}
+.sarrow{color:var(--border2);font-size:18px;padding:0 4px;}
+@media(max-width:680px){.sarrow{transform:rotate(90deg);width:100%;padding:4px 0;}.step{width:100%;}}
+
+/* compare table */
+table.cmp{width:100%;border-collapse:collapse;background:var(--card);border:1.5px solid var(--border);border-radius:14px;overflow:hidden;}
+table.cmp th,table.cmp td{padding:14px 16px;text-align:left;font-size:13.5px;border-bottom:1px solid var(--border);vertical-align:top;}
+table.cmp thead th{background:var(--bg2);font-weight:800;font-size:13px;}
+table.cmp th.rh{font-weight:800;color:var(--sub);width:120px;background:#FCFAF6;}
+table.cmp td.bait{color:var(--orange);font-weight:600;}
+table.cmp td.full{color:var(--purple);font-weight:600;}
+table.cmp tr:last-child th,table.cmp tr:last-child td{border-bottom:none;}
+
+/* trust cards */
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+@media(max-width:680px){.trust{grid-template-columns:1fr;}}
+.tcard{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:20px;}
+.tcard .ic{font-size:26px;margin-bottom:8px;}
+.tcard .t{font-weight:800;font-size:14.5px;margin-bottom:5px;}
+.tcard .d{font-size:12.5px;color:var(--sub);line-height:1.7;}
+
+/* callout */
+.callout{display:flex;gap:14px;background:var(--yellow-l);border:1.5px solid var(--yellow-b);border-radius:12px;padding:18px 20px;margin-top:24px;}
+.callout .ic{font-size:22px;}
+.callout b{color:var(--yellow);}
+.callout p{font-size:13.5px;color:var(--sub);margin-top:3px;}
+
+/* faq */
+.faq{display:flex;flex-direction:column;gap:12px;}
+.qa{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:18px 20px;}
+.qa .q{font-weight:800;font-size:14.5px;margin-bottom:6px;}
+.qa .q::before{content:"Q. ";color:var(--orange);}
+.qa .a{font-size:13.5px;color:var(--sub);}
+.qa .a::before{content:"A. ";color:var(--green);font-weight:800;}
+
+footer{padding:40px 0 60px;text-align:center;color:var(--muted);font-size:12.5px;border-top:1.5px solid var(--border);}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <div class="logo">note記事 自動作成アプリ</div>
+  <div class="navlinks">
+    <a href="#what">概要</a>
+    <a href="#modes">2つの版</a>
+    <a href="#compare">比較</a>
+    <a href="#trust">安心</a>
+  </div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="eyebrow">どんなアプリ？ — はじめての方へ</span>
+  <h1>カテゴリを選ぶだけで、<br><span class="hl">note記事</span>がどんどん仕上がる。</h1>
+  <p>AI（Google Gemini）が記事の文章を考え、note の下書きまで自動で運ぶ、自分のパソコンの中で動くアプリです。難しい操作も、文章を一から書く負担もありません。</p>
+</div></header>
+
+<!-- 概要 -->
+<section id="what"><div class="wrap">
+  <span class="sec-tag">OVERVIEW</span>
+  <h2 class="sec-title">なにをするアプリ？</h2>
+  <p class="sec-sub">「テーマを選ぶ → AIが書く → note の下書きに入る」の流れを、ボタン操作だけで実現します。</p>
+
+  <div class="flowrow">
+    <div class="fbox"><div class="ic">🖱️</div><div class="t">選ぶ</div><div class="d">カテゴリや記事の方向性を選ぶだけ</div></div>
+    <div class="arrow">→</div>
+    <div class="fbox"><div class="ic">🤖</div><div class="t">AIが書く</div><div class="d">Gemini が読みやすい文章を自動生成</div></div>
+    <div class="arrow">→</div>
+    <div class="fbox"><div class="ic">📝</div><div class="t">note へ</div><div class="d">下書きに自動保存（公開はしない）</div></div>
+    <div class="arrow">→</div>
+    <div class="fbox"><div class="ic">✅</div><div class="t">確認して公開</div><div class="d">最後はあなたが内容を見て公開</div></div>
+  </div>
+
+  <div class="callout">
+    <div class="ic">🔒</div>
+    <div>
+      <b>勝手に公開されることはありません。</b>
+      <p>アプリがやるのは「下書きを用意する」ところまで。公開ボタンを押すのは、必ずあなた自身です。</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 2つの版 -->
+<section id="modes"><div class="wrap">
+  <span class="sec-tag">TWO EDITIONS</span>
+  <h2 class="sec-title">「撒き餌版」と「本番版」の2つがあります</h2>
+  <p class="sec-sub">同じアプリですが、できることの範囲が違います。まずは撒き餌版で“体験”、本番版で“作り込み”。</p>
+
+  <div class="modes">
+
+    <div class="mode bait">
+      <span class="badge">撒き餌版 / まずはこれ</span>
+      <h3>えらぶだけ全自動・10本まとめて</h3>
+      <p class="lead">カテゴリと年代を選ぶだけで、note 記事を10本まとめて自動生成。「無料でこんなに出るの？」を体験するための版です。</p>
+
+      <div class="miniflow">
+        <div class="step b"><div class="n">1</div><div class="l">カテゴリを<br>選ぶ</div></div>
+        <div class="sarrow">→</div>
+        <div class="step b"><div class="n">2</div><div class="l">年代を<br>選ぶ</div></div>
+        <div class="sarrow">→</div>
+        <div class="step b"><div class="n">3</div><div class="l">記事10本<br>自動生成</div></div>
+        <div class="sarrow">→</div>
+        <div class="step b"><div class="n">4</div><div class="l">note下書きへ<br>自動保存</div></div>
+      </div>
+
+      <ul style="margin-top:16px;">
+        <li><span class="ck">✓</span><span>2タップ（カテゴリ→年代）で完全自動</span></li>
+        <li><span class="ck">✓</span><span>世界観を揃えたタイトル10本＋記事10本</span></li>
+        <li><span class="ck">✓</span><span>そのまま note の下書きへ保存</span></li>
+        <li><span class="ck">✓</span><span>むずかしい設定なし。配布されたらすぐ使える</span></li>
+      </ul>
+    </div>
+
+    <div class="mode full">
+      <span class="badge">本番版 / じっくり作り込む</span>
+      <h3>有料・無料記事を丁寧に仕上げる</h3>
+      <p class="lead">1本ずつ作り込みたい人向け。AIアシストで文章を肉付け・リライトしながら、有料記事まで本格的に仕上げられます。</p>
+
+      <div class="miniflow">
+        <div class="step p"><div class="n">1</div><div class="l">記事を<br>作る</div></div>
+        <div class="sarrow">→</div>
+        <div class="step p"><div class="n">2</div><div class="l">編集＆<br>AIアシスト</div></div>
+        <div class="sarrow">→</div>
+        <div class="step p"><div class="n">3</div><div class="l">アイキャッチ<br>＆タグ</div></div>
+        <div class="sarrow">→</div>
+        <div class="step p"><div class="n">4</div><div class="l">確認して<br>note投稿</div></div>
+      </div>
+
+      <ul style="margin-top:16px;">
+        <li><span class="ck">✓</span><span>テンプレ / 貼り付け / AI生成から作成</span></li>
+        <li><span class="ck">✓</span><span>肉付け・リライト（見出しはそのまま保持）</span></li>
+        <li><span class="ck">✓</span><span>ハッシュタグ自動提案・アイキャッチ画像生成</span></li>
+        <li><span class="ck">✓</span><span>有料設定・有料ラインの挿入まで自動（公開直前で停止）</span></li>
+      </ul>
+    </div>
+
+  </div>
+</div></section>
+
+<!-- 比較 -->
+<section id="compare"><div class="wrap">
+  <span class="sec-tag">COMPARE</span>
+  <h2 class="sec-title">どこが違う？ ひと目で比較</h2>
+  <p class="sec-sub">「とにかく量と体験」が撒き餌版、「品質と作り込み」が本番版です。</p>
+
+  <table class="cmp">
+    <thead><tr><th class="rh">　</th><th>撒き餌版</th><th>本番版</th></tr></thead>
+    <tbody>
+      <tr><th class="rh">ねらい</th><td class="bait">まず体験する</td><td class="full">本格的に売れる記事を作る</td></tr>
+      <tr><th class="rh">操作</th><td class="bait">カテゴリ→年代の2タップ</td><td class="full">1記事ずつ作り込む</td></tr>
+      <tr><th class="rh">作れる量</th><td class="bait">10本まとめて自動</td><td class="full">1本ずつ丁寧に</td></tr>
+      <tr><th class="rh">編集・AIアシスト</th><td class="bait">なし（全自動）</td><td class="full">肉付け・リライトあり</td></tr>
+      <tr><th class="rh">有料記事</th><td class="bait">対象外</td><td class="full">有料設定・有料ラインまで対応</td></tr>
+      <tr><th class="rh">アイキャッチ画像</th><td class="bait">—</td><td class="full">テンプレから自動生成</td></tr>
+      <tr><th class="rh">note への保存</th><td class="bait">下書きへ自動保存</td><td class="full">下書き＋投稿準備（公開直前で停止）</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<!-- 安心 -->
+<section id="trust"><div class="wrap">
+  <span class="sec-tag">SAFETY</span>
+  <h2 class="sec-title">安心して使えるしくみ</h2>
+  <p class="sec-sub">どちらの版でも共通の、3つの安心ポイント。</p>
+
+  <div class="trust">
+    <div class="tcard"><div class="ic">💻</div><div class="t">自分のPCの中で動く</div><div class="d">記事データは外部のサーバーに送られず、あなたのパソコンの中だけで処理されます。</div></div>
+    <div class="tcard"><div class="ic">🔑</div><div class="t">APIキーは安全に保管</div><div class="d">Gemini の API キーは、パソコンの安全な保管庫（Keychain など）に保存されます。</div></div>
+    <div class="tcard"><div class="ic">🛑</div><div class="t">公開はあなたの操作で</div><div class="d">アプリは下書きまで。最後に内容を確認して公開するのは、いつもあなた自身です。</div></div>
+  </div>
+</div></section>
+
+<!-- FAQ -->
+<section><div class="wrap">
+  <span class="sec-tag">FAQ</span>
+  <h2 class="sec-title">よくある質問</h2>
+  <p class="sec-sub"></p>
+
+  <div class="faq">
+    <div class="qa"><div class="q">プログラミングの知識は必要ですか？</div><div class="a">不要です。基本はボタンを選ぶだけで使えます。準備（インストール）は手順どおりに進めれば完了します。</div></div>
+    <div class="qa"><div class="q">記事の内容はそのまま使えますか？</div><div class="a">AIが下書きを用意します。公開前に必ず目を通し、必要なら手直ししてから公開してください。</div></div>
+    <div class="qa"><div class="q">勝手に note に公開されませんか？</div><div class="a">されません。アプリは「下書きを用意する」「公開直前まで準備する」までで、公開ボタンは押しません。</div></div>
+    <div class="qa"><div class="q">撒き餌版から本番版に切り替えられますか？</div><div class="a">同じアプリの中の機能差です。本番版の利用方法については配布元にご確認ください。</div></div>
+    <div class="qa"><div class="q">Gemini の API キーとは？</div><div class="a">AI に文章を書いてもらうための、あなた専用の利用キーです。アプリの設定画面から一度登録すれば使えます。</div></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  note記事 自動作成アプリ — 利用者向け概要資料<br>
+  ※ この資料は「何ができるアプリか」を伝えるためのもので、技術的な内部仕様は含みません。
+</div></footer>
+
+</body>
+</html>
